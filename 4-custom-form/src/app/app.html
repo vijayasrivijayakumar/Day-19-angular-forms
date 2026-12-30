@@ -1,0 +1,62 @@
+<main class="card">
+  @if (created(); as account) {
+    <section class="done" role="status">
+      <div class="tick">✓</div>
+      <h1>Account created</h1>
+      <dl>
+        <dt>Username</dt><dd>{{ account.username }}</dd>
+        <dt>Email</dt><dd>{{ account.email }}</dd>
+        <dt>Phone</dt><dd>{{ account.phone }}</dd>
+      </dl>
+      <button type="button" class="primary" (click)="createAnother()">Create another account</button>
+    </section>
+  } @else {
+    <h1>Create your account</h1>
+    <p class="sub">All fields are required.</p>
+
+    <form #formEl [formGroup]="form" (ngSubmit)="onSubmit(formEl)" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" type="text" formControlName="username" autocomplete="username" placeholder="vijay_07"
+          [class.bad]="error('username')" [attr.aria-invalid]="!!error('username')" />
+        @if (error('username'); as text) { <small class="error">{{ text }}</small> }
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="name@example.com"
+          [class.bad]="error('email')" [attr.aria-invalid]="!!error('email')" />
+        @if (error('email'); as text) { <small class="error">{{ text }}</small> }
+      </div>
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input id="phone" type="tel" formControlName="phone" autocomplete="tel" placeholder="+91 9876543210"
+          [class.bad]="error('phone')" [attr.aria-invalid]="!!error('phone')" />
+        @if (error('phone'); as text) { <small class="error">{{ text }}</small> }
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="new-password"
+          [class.bad]="error('password')" [attr.aria-invalid]="!!error('password')" />
+        @if (error('password'); as text) { <small class="error">{{ text }}</small> }
+        <ul class="rules">
+          @for (rule of rules; track rule.key) {
+            <li [class.met]="passes(rule)">{{ passes(rule) ? '✓' : '○' }} {{ rule.label }}</li>
+          }
+        </ul>
+      </div>
+      <div class="field">
+        <label for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword" [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password"
+          [class.bad]="error('confirmPassword')" [attr.aria-invalid]="!!error('confirmPassword')" />
+        @if (error('confirmPassword'); as text) { <small class="error">{{ text }}</small> }
+      </div>
+
+      <label class="show">
+        <input type="checkbox" [checked]="showPassword" (change)="showPassword = !showPassword" />
+        Show passwords
+      </label>
+
+      <button type="submit" class="primary">Create account</button>
+    </form>
+  }
+</main>

@@ -1,0 +1,9 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, #6d28d9, #db2777 50%, #f59e0b);
+  background-attachment: fixed;
+  color: #1f1147;
+}

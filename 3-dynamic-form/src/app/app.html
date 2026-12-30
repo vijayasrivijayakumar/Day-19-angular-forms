@@ -1,0 +1,80 @@
+<main>
+  <header>
+    <h1>Employee Education Details</h1>
+    <p>Add each qualification. All fields are required.</p>
+  </header>
+
+  <form #formEl [formGroup]="form" (ngSubmit)="onSubmit(formEl)" (input)="saved.set(false)" novalidate>
+    <div formArrayName="qualifications">
+      @for (group of qualifications.controls; track group; let i = $index) {
+        <fieldset [formGroupName]="i">
+          <legend>Qualification {{ i + 1 }}</legend>
+          <div class="grid">
+            <div class="field">
+              <label [for]="'degree' + i">Degree</label>
+              <input [id]="'degree' + i" type="text" formControlName="degree" placeholder="B.E. Computer Science"
+                [class.bad]="error(i, 'degree', 'Degree')" />
+              @if (error(i, 'degree', 'Degree'); as text) { <small class="error">{{ text }}</small> }
+            </div>
+            <div class="field">
+              <label [for]="'institution' + i">Institution</label>
+              <input [id]="'institution' + i" type="text" formControlName="institution" placeholder="Anna University"
+                [class.bad]="error(i, 'institution', 'Institution')" />
+              @if (error(i, 'institution', 'Institution'); as text) { <small class="error">{{ text }}</small> }
+            </div>
+            <div class="field">
+              <label [for]="'passingYear' + i">Passing year</label>
+              <input [id]="'passingYear' + i" type="number" formControlName="passingYear" [min]="minYear" [max]="maxYear" placeholder="2024"
+                [class.bad]="error(i, 'passingYear', 'Passing year')" />
+              @if (error(i, 'passingYear', 'Passing year'); as text) { <small class="error">{{ text }}</small> }
+            </div>
+            <div class="field">
+              <label [for]="'percentage' + i">Percentage</label>
+              <input [id]="'percentage' + i" type="number" formControlName="percentage" min="0" max="100" step="0.01" placeholder="82.5"
+                [class.bad]="error(i, 'percentage', 'Percentage')" />
+              @if (error(i, 'percentage', 'Percentage'); as text) { <small class="error">{{ text }}</small> }
+            </div>
+          </div>
+          <button type="button" class="remove" (click)="removeQualification(i)"
+            [disabled]="qualifications.length === 1"
+            [attr.aria-label]="'Remove qualification ' + (i + 1)">Remove</button>
+        </fieldset>
+      }
+    </div>
+
+    <button type="button" class="add" (click)="addQualification()">+ Add qualification</button>
+
+    <div class="actions">
+      <button type="button" class="ghost" (click)="onReset()">Reset</button>
+      <button type="submit" class="primary">Save details</button>
+    </div>
+
+    @if (saved()) {
+      <p class="success" role="status">✓ Education details saved successfully.</p>
+    }
+  </form>
+
+  <section>
+    <h2>Added qualifications ({{ added.length }})</h2>
+    @if (added.length) {
+      <div class="table">
+        <table>
+          <thead><tr><th>#</th><th>Degree</th><th>Institution</th><th>Passing year</th><th>Percentage</th></tr></thead>
+          <tbody>
+            @for (q of added; track $index) {
+              <tr>
+                <td>{{ $index + 1 }}</td>
+                <td>{{ q.degree || '—' }}</td>
+                <td>{{ q.institution || '—' }}</td>
+                <td>{{ q.passingYear ?? '—' }}</td>
+                <td>{{ q.percentage != null ? q.percentage + '%' : '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty">Details appear here as you type.</p>
+    }
+  </section>
+</main>

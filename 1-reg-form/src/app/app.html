@@ -1,0 +1,137 @@
+<main class="card">
+  <header>
+    @if (submitted()) {
+      <h1>Registration successful 🎉</h1>
+      <p>Here is the information you submitted.</p>
+    } @else {
+      <h1>Create your account</h1>
+      <p>All fields are required.</p>
+    }
+  </header>
+
+  @if (submitted(); as user) {
+    <section class="summary" role="status">
+      <dl>
+        <div><dt>Full name</dt><dd>{{ user.fullName }}</dd></div>
+        <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ user.phone }}</dd></div>
+        <div><dt>Gender</dt><dd>{{ user.gender }}</dd></div>
+        <div><dt>Date of birth</dt><dd>{{ user.dob | date: 'd MMMM y' }}</dd></div>
+        <div><dt>Password</dt><dd>•••••••• (hidden)</dd></div>
+      </dl>
+      <button type="button" class="primary" (click)="startAgain()">Register another user</button>
+    </section>
+  } @else {
+    <form #f="ngForm" #formEl appPasswordMatch (ngSubmit)="onSubmit(f, formEl)">
+      <div class="field wide">
+        <label for="fullName">Full name</label>
+        <input id="fullName" name="fullName" type="text" autocomplete="name"
+          [(ngModel)]="model.fullName" #fullName="ngModel"
+          required minlength="3" [appMaxChars]="50" [pattern]="namePattern"
+          [class.bad]="fullName.invalid && (fullName.touched || f.submitted)" />
+        @if (fullName.invalid && (fullName.touched || f.submitted)) {
+          <small class="error">
+            @if (fullName.errors?.['required']) { Full name is required. }
+            @else if (fullName.errors?.['minlength']) { Use at least 3 characters. }
+            @else if (fullName.errors?.['maxChars']) { Use no more than 50 characters. }
+            @else { Use letters, spaces, dots, apostrophes or hyphens. }
+          </small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email"
+          [(ngModel)]="model.email" #email="ngModel"
+          required email pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" [appMaxChars]="100"
+          [class.bad]="email.invalid && (email.touched || f.submitted)" />
+        @if (email.invalid && (email.touched || f.submitted)) {
+          <small class="error">
+            @if (email.errors?.['required']) { Email address is required. }
+            @else if (email.errors?.['maxChars']) { Use no more than 100 characters. }
+            @else { Enter a valid email, like name&#64;example.com. }
+          </small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national"
+          [(ngModel)]="model.phone" #phone="ngModel"
+          required pattern="[6-9][0-9]{9}"
+          [class.bad]="phone.invalid && (phone.touched || f.submitted)" />
+        @if (phone.invalid && (phone.touched || f.submitted)) {
+          <small class="error">
+            @if (phone.errors?.['required']) { Phone number is required. }
+            @else { Enter 10 digits starting with 6, 7, 8 or 9. }
+          </small>
+        }
+      </div>
+
+      <fieldset class="field">
+        <legend>Gender</legend>
+        <div class="radios">
+          @for (g of genders; track g) {
+            <label>
+              <input type="radio" name="gender" [value]="g" required
+                [(ngModel)]="model.gender" #gender="ngModel" />
+              <span>{{ g }}</span>
+            </label>
+          }
+        </div>
+        @if (!model.gender && (f.controls['gender']?.touched || f.submitted)) {
+          <small class="error">Please select a gender.</small>
+        }
+      </fieldset>
+
+      <div class="field">
+        <label for="dob">Date of birth</label>
+        <input id="dob" name="dob" type="date" min="1900-01-01" [max]="today"
+          [(ngModel)]="model.dob" #dob="ngModel" required
+          [class.bad]="(dob.invalid || model.dob > today) && (dob.touched || f.submitted)" />
+        @if (dob.invalid && (dob.touched || f.submitted)) {
+          <small class="error">Date of birth is required.</small>
+        } @else if (model.dob > today) {
+          <small class="error">Date of birth cannot be in the future.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" autocomplete="new-password"
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="model.password" #password="ngModel"
+          required minlength="8" [appMaxChars]="20"
+          [class.bad]="password.invalid && (password.touched || f.submitted)" />
+        @if (password.invalid && (password.touched || f.submitted)) {
+          <small class="error">
+            @if (password.errors?.['required']) { Password is required. }
+            @else if (password.errors?.['minlength']) { Use at least 8 characters. }
+            @else { Use no more than 20 characters. }
+          </small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="confirmPassword">Confirm password</label>
+        <input id="confirmPassword" name="confirmPassword" autocomplete="new-password"
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="model.confirmPassword" #confirm="ngModel" required
+          [class.bad]="(confirm.invalid || f.errors?.['passwordMismatch']) && (confirm.touched || f.submitted)" />
+        @if (confirm.invalid && (confirm.touched || f.submitted)) {
+          <small class="error">Please confirm your password.</small>
+        } @else if (f.errors?.['passwordMismatch'] && (confirm.touched || f.submitted)) {
+          <small class="error">Passwords do not match.</small>
+        }
+      </div>
+
+      <label class="show wide">
+        <input type="checkbox" name="show" [(ngModel)]="showPassword"
+          [ngModelOptions]="{ standalone: true }" />
+        Show passwords
+      </label>
+
+      <button type="submit" class="primary wide">Register</button>
+    </form>
+  }
+</main>

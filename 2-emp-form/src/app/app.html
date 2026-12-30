@@ -1,0 +1,130 @@
+<header class="top">
+  <h1>Employee Registration</h1>
+  <p>Add a new team member. All fields are required.</p>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="progress">
+      <span>{{ completed }} of {{ total }} fields complete</span>
+      <progress [value]="completed" [max]="total" aria-label="Form completion"></progress>
+    </div>
+
+    @if (message()) {
+      <p class="success" role="status">✓ {{ message() }}</p>
+    }
+
+    <form #formEl [formGroup]="form" (ngSubmit)="onSubmit(formEl)" novalidate>
+      <h2>Personal details</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="name">Employee name</label>
+          <input id="name" type="text" formControlName="name" placeholder="Priya Sharma"
+            [class.bad]="error('name', '')" [class.good]="form.controls['name'].valid" />
+          @if (error('name', 'Employee name'); as text) {
+            <small class="error" id="name-error">{{ text }}</small>
+          }
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" placeholder="name@company.com"
+            [class.bad]="error('email', '')" [class.good]="form.controls['email'].valid" />
+          @if (error('email', 'Email'); as text) {
+            <small class="error" id="email-error">{{ text }}</small>
+          }
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" type="tel" formControlName="phone" placeholder="9876543210" inputmode="numeric"
+            [class.bad]="error('phone', '')" [class.good]="form.controls['phone'].valid" />
+          @if (error('phone', 'Phone number'); as text) {
+            <small class="error" id="phone-error">{{ text }}</small>
+          }
+        </div>
+      </div>
+
+      <h2>Job details</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="employeeId">Employee ID</label>
+          <input id="employeeId" type="text" formControlName="employeeId" placeholder="EMP1024" (input)="toUpperCase()"
+            [class.bad]="error('employeeId', '')" [class.good]="form.controls['employeeId'].valid" />
+          @if (error('employeeId', 'Employee ID'); as text) {
+            <small class="error" id="employeeId-error">{{ text }}</small>
+          }
+        </div>
+        <div class="field">
+          <label for="department">Department</label>
+          <select id="department" formControlName="department"
+            [class.bad]="error('department', '')" [class.good]="form.controls['department'].valid">
+            <option value="">Select department</option>
+            @for (o of departments; track o) { <option [value]="o">{{ o }}</option> }
+          </select>
+          @if (error('department', 'Department'); as text) {
+            <small class="error" id="department-error">{{ text }}</small>
+          }
+        </div>
+        <div class="field">
+          <label for="designation">Designation</label>
+          <select id="designation" formControlName="designation"
+            [class.bad]="error('designation', '')" [class.good]="form.controls['designation'].valid">
+            <option value="">{{ form.controls['department'].value ? 'Select designation' : 'Choose a department first' }}</option>
+            @for (o of designations; track o) { <option [value]="o">{{ o }}</option> }
+          </select>
+          @if (error('designation', 'Designation'); as text) {
+            <small class="error" id="designation-error">{{ text }}</small>
+          }
+        </div>
+        <div class="field">
+          <label for="salary">Annual salary (₹)</label>
+          <input id="salary" type="number" formControlName="salary" placeholder="600000"
+            [class.bad]="error('salary', '')" [class.good]="form.controls['salary'].valid" />
+          @if (form.controls['salary'].valid) {
+            <small class="hint">{{ form.controls['salary'].value | currency: 'INR' : 'symbol' : '1.0-0' : 'en-IN' }} per year</small>
+          }
+          @if (error('salary', 'Annual salary (₹)'); as text) {
+            <small class="error" id="salary-error">{{ text }}</small>
+          }
+        </div>
+        <div class="field">
+          <label for="joiningDate">Joining date</label>
+          <input id="joiningDate" type="date" formControlName="joiningDate" [min]="minDate" [max]="maxDate"
+            [class.bad]="error('joiningDate', '')" [class.good]="form.controls['joiningDate'].valid" />
+          @if (error('joiningDate', 'Joining date'); as text) {
+            <small class="error" id="joiningDate-error">{{ text }}</small>
+          }
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="secondary" (click)="onReset()">Reset</button>
+        <button type="submit" class="primary">Register employee</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Registered employees ({{ employees().length }})</h2>
+    @if (employees().length) {
+      <div class="table">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Department</th><th>Designation</th><th>Salary</th><th>Joining date</th></tr>
+          </thead>
+          <tbody>
+            @for (e of employees(); track e.employeeId) {
+              <tr>
+                <td>{{ e.employeeId }}</td><td>{{ e.name }}</td><td>{{ e.email }}</td><td>{{ e.phone }}</td>
+                <td>{{ e.department }}</td><td>{{ e.designation }}</td>
+                <td>{{ e.salary | currency: 'INR' : 'symbol' : '1.0-0' : 'en-IN' }}</td>
+                <td>{{ e.joiningDate | date: 'd MMM y' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty">No employees yet. Submit the form to add one.</p>
+    }
+  </section>
+</main>
